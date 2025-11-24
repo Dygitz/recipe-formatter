@@ -1,0 +1,74 @@
+import os
+from flask import Flask, render_template, request, send_file, flash, redirect, url_for
+from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
+import tempfile
+from utils.pdf_processor import extract_text_from_pdf
+from utils.llm_processor import process_recipe_text
+from utils.pdf_generator import generate_recipe_pdf
+
+load_dotenv()
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")
+
+# Configure upload folder (using temp dir for simplicity in this example, or a specific folder)
+UPLOAD_FOLDER = tempfile.gettempdir()
+ALLOWED_EXTENSIONS = {'pdf', 'png', 'jpg', 'jpeg'}
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/', methods=['GET'])
+def index():
+    return render_template('index.html')
+
+@app.route('/process', methods=['POST'])
+def process():
+    if 'recipe_pdf' not in request.files or 'recipe_image' not in request.files:
+        flash('No file part')
+        return redirect(request.url)
+    
+    pdf_file = request.files['recipe_pdf']
+    image_file = request.files['recipe_image']
+    
+    if pdf_file.filename == '' or image_file.filename == '':
+        flash('No selected file')
+        return redirect(request.url)
+    
+    if pdf_file and allowed_file(pdf_file.filename) and image_file and allowed_file(image_file.filename):
+        # Save files temporarily
+        pdf_path = os.path.join(UPLOAD_FOLDER, secure_filename(pdf_file.filename))
+        image_path = os.path.join(UPLOAD_FOLDER, secure_filename(image_file.filename))
+        
+        pdf_file.save(pdf_path)
+        image_file.save(image_path)
+        
+        try:
+            # 1. Extract text
+            raw_text = extract_text_from_pdf(pdf_path)
+            
+            # 2. Process with LLM
+            recipe_data = process_recipe_text(raw_text)
+            
+            # 3. Generate PDF
+            output_filename = f"formatted_{secure_filename(pdf_file.filename)}"
+            output_path = os.path.join(UPLOAD_FOLDER, output_filename)
+            
+            generate_recipe_pdf(recipe_data, image_path, output_path)
+            
+            return send_file(output_path, as_attachment=True)
+            
+        except Exception as e:
+            flash(f"An error occurred: {str(e)}")
+            return redirect(url_for('index'))
+        finally:
+            # Cleanup could happen here, but for now we leave temp files or rely on OS cleanup
+            pass
+            
+    else:
+        flash('Allowed file types are pdf, png, jpg, jpeg')
+        return redirect(request.url)
+
+if __name__ == '__main__':
+    app.run(debug=True)

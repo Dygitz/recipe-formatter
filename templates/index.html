@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Formatter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Recipe Formatter</h1>
+            <p>Transform messy recipe PDFs into beautiful, organized documents.</p>
+        </header>
+
+        <main>
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form action="/process" method="post" enctype="multipart/form-data" class="upload-form">
+                <div class="file-input-group">
+                    <label for="recipe_pdf" class="file-label">
+                        <span class="icon">📄</span>
+                        <span class="text" id="pdf-text">Upload Recipe PDF</span>
+                        <input type="file" name="recipe_pdf" id="recipe_pdf" accept=".pdf" required>
+                    </label>
+                </div>
+
+                <div class="file-input-group">
+                    <label for="recipe_image" class="file-label">
+                        <span class="icon">🖼️</span>
+                        <span class="text" id="image-text">Upload Recipe Image</span>
+                        <input type="file" name="recipe_image" id="recipe_image" accept="image/*" required>
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Format & Download
+                </button>
+            </form>
+        </main>
+
+        <footer>
+            <p>Powered by Dominik 🧠</p>
+        </footer>
+    </div>
+    <script>
+        document.getElementById('recipe_pdf').addEventListener('change', function (e) {
+            if (e.target.files[0]) {
+                document.getElementById('pdf-text').textContent = e.target.files[0].name;
+                document.getElementById('pdf-text').parentElement.classList.add('file-selected');
+            }
+        });
+
+        document.getElementById('recipe_image').addEventListener('change', function (e) {
+            if (e.target.files[0]) {
+                document.getElementById('image-text').textContent = e.target.files[0].name;
+                document.getElementById('image-text').parentElement.classList.add('file-selected');
+            }
+        });
+
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const btn = document.querySelector('.submit-btn');
+            btn.textContent = 'Processing... (this may take a moment)';
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            btn.style.cursor = 'wait';
+        });
+    </script>
+</body>
+
+</html>

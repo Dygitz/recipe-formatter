@@ -1,0 +1,7 @@
+flask
+langchain
+langchain-groq
+pydantic
+pypdf
+reportlab
+python-dotenv
