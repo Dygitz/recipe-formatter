@@ -3,6 +3,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, List
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
+from reportlab.pdfbase.pdfmetrics import stringWidth
 
 def generate_recipe_pdf(recipe_data, image_path, output_path):
     """
@@ -67,8 +68,47 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     header_left_elements.append(Paragraph(text['ing'], styles["Heading3"]))
     header_left_elements.append(Spacer(1, 6))
     
-    ingredient_items = [ListItem(Paragraph(item, styles["Normal"])) for item in recipe_data.ingredients]
-    header_left_elements.append(ListFlowable(ingredient_items, bulletType='bullet', start='circle', leftIndent=20))
+    # --- Build aligned ingredient bullets (qty + ingredient from Pydantic model) ---
+    
+    normal_style = styles["Normal"]
+    font_name = normal_style.fontName
+    font_size = normal_style.fontSize
+    
+    # Find the widest quantity
+    max_qty_width = 0.0
+    for ing in recipe_data.ingredients:
+        if ing.quantity:
+            w = stringWidth(ing.quantity, font_name, font_size)
+            if w > max_qty_width:
+                max_qty_width = w
+    
+    space_width = stringWidth(" ", font_name, font_size)
+    ingredient_items = []
+    
+    # Build padded text so ingredient starts 2 spaces after longest quantity
+    for ing in recipe_data.ingredients:
+        if ing.quantity:
+            current_width = stringWidth(ing.quantity, font_name, font_size)
+            diff = max_qty_width - current_width
+            extra_spaces = int(round(diff / space_width)) + 2
+            padding = "&nbsp;" * extra_spaces
+            line_text = f"{ing.quantity}{padding}{ing.item}"
+        else:
+            # No quantity -> indent to where ingredient column starts
+            base_spaces = int(round(max_qty_width / space_width)) + 2
+            padding = "&nbsp;" * base_spaces
+            line_text = f"{padding}{ing.item}"
+        
+        ingredient_items.append(ListItem(Paragraph(line_text, normal_style)))
+    
+    header_left_elements.append(
+        ListFlowable(
+            ingredient_items,
+            bulletType='bullet',
+            start='circle',
+            leftIndent=20
+        )
+    )
         
     # Right Column: Image
     try:
