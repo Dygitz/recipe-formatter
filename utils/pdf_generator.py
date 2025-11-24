@@ -99,13 +99,25 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     Story.append(Paragraph(text['inst'], styles["Heading3"]))
     Story.append(Spacer(1, 10))
     
-    # Custom instruction style for hanging indent and spacing
-    inst_style = ParagraphStyle('Instruction', parent=styles['Normal'])
-    inst_style.leftIndent = 20
-    inst_style.firstLineIndent = -20
-    inst_style.spaceAfter = 12 # Vertical space after each step
-    
+    # Use a Table for instructions to ensure perfect alignment
+    inst_data = []
     for i, inst in enumerate(recipe_data.instructions, 1):
-        Story.append(Paragraph(f"{i}. {inst}", inst_style))
+        # Column 1: Number with period
+        # Column 2: Instruction text
+        inst_data.append([
+            Paragraph(f"{i}.", styles["Normal"]),
+            Paragraph(inst, styles["Normal"])
+        ])
+    
+    # Available width = Page width (612) - Margins (100) = 512
+    inst_table = Table(inst_data, colWidths=[30, 482])
+    inst_table.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('LEFTPADDING', (0,0), (-1,-1), 0),
+        ('RIGHTPADDING', (0,0), (-1,-1), 0),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 12), # Space between steps
+    ]))
+    
+    Story.append(inst_table)
     
     doc.build(Story)
