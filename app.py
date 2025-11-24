@@ -4,6 +4,7 @@ from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 import tempfile
 from utils.pdf_processor import extract_text_from_pdf
+from utils.image_processor import extract_text_from_image
 from utils.llm_processor import process_recipe_text
 from utils.pdf_generator import generate_recipe_pdf
 
@@ -25,34 +26,39 @@ def index():
 
 @app.route('/process', methods=['POST'])
 def process():
-    if 'recipe_pdf' not in request.files or 'recipe_image' not in request.files:
+    if 'recipe_source' not in request.files or 'recipe_image' not in request.files:
         flash('No file part')
         return redirect(request.url)
     
-    pdf_file = request.files['recipe_pdf']
-    image_file = request.files['recipe_image']
+    source_file = request.files['recipe_source']  # Can be PDF or Image
+    image_file = request.files['recipe_image']     # Display image for PDF
     
-    if pdf_file.filename == '' or image_file.filename == '':
+    if source_file.filename == '' or image_file.filename == '':
         flash('No selected file')
         return redirect(request.url)
     
-    if pdf_file and allowed_file(pdf_file.filename) and image_file and allowed_file(image_file.filename):
+    if source_file and allowed_file(source_file.filename) and image_file and allowed_file(image_file.filename):
         # Save files temporarily
-        pdf_path = os.path.join(UPLOAD_FOLDER, secure_filename(pdf_file.filename))
+        source_path = os.path.join(UPLOAD_FOLDER, secure_filename(source_file.filename))
         image_path = os.path.join(UPLOAD_FOLDER, secure_filename(image_file.filename))
         
-        pdf_file.save(pdf_path)
+        source_file.save(source_path)
         image_file.save(image_path)
         
         try:
-            # 1. Extract text
-            raw_text = extract_text_from_pdf(pdf_path)
+            # 1. Extract text based on file type
+            file_extension = source_file.filename.rsplit('.', 1)[1].lower()
+            
+            if file_extension == 'pdf':
+                raw_text = extract_text_from_pdf(source_path)
+            else:  # Image file (png, jpg, jpeg)
+                raw_text = extract_text_from_image(source_path)
             
             # 2. Process with LLM
             recipe_data = process_recipe_text(raw_text)
             
             # 3. Generate PDF
-            output_filename = f"formatted_{secure_filename(pdf_file.filename)}"
+            output_filename = f"formatted_{secure_filename(source_file.filename).rsplit('.', 1)[0]}.pdf"
             output_path = os.path.join(UPLOAD_FOLDER, output_filename)
             
             generate_recipe_pdf(recipe_data, image_path, output_path)

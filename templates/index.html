@@ -30,10 +30,11 @@
 
             <form action="/process" method="post" enctype="multipart/form-data" class="upload-form">
                 <div class="file-input-group">
-                    <label for="recipe_pdf" class="file-label">
+                    <label for="recipe_source" class="file-label">
                         <span class="icon">📄</span>
-                        <span class="text" id="pdf-text">Upload Recipe PDF</span>
-                        <input type="file" name="recipe_pdf" id="recipe_pdf" accept=".pdf" required>
+                        <span class="text" id="source-text">Upload Recipe (PDF or Image)</span>
+                        <input type="file" name="recipe_source" id="recipe_source" accept=".pdf,.png,.jpg,.jpeg"
+                            required>
                     </label>
                 </div>
 
@@ -56,10 +57,10 @@
         </footer>
     </div>
     <script>
-        document.getElementById('recipe_pdf').addEventListener('change', function (e) {
+        document.getElementById('recipe_source').addEventListener('change', function (e) {
             if (e.target.files[0]) {
-                document.getElementById('pdf-text').textContent = e.target.files[0].name;
-                document.getElementById('pdf-text').parentElement.classList.add('file-selected');
+                document.getElementById('source-text').textContent = e.target.files[0].name;
+                document.getElementById('source-text').parentElement.classList.add('file-selected');
             }
         });
 
