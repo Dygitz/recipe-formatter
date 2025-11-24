@@ -57,7 +57,9 @@ def process():
             
             generate_recipe_pdf(recipe_data, image_path, output_path)
             
-            return send_file(output_path, as_attachment=True)
+            response = send_file(output_path, as_attachment=True)
+            response.set_cookie('download_started', 'true', max_age=60) # Cookie expires in 60s
+            return response
             
         except Exception as e:
             flash(f"An error occurred: {str(e)}")

@@ -72,10 +72,28 @@
 
         document.querySelector('form').addEventListener('submit', function (e) {
             const btn = document.querySelector('.submit-btn');
+            const originalText = btn.textContent;
+
             btn.textContent = 'Processing... (this may take a moment)';
             btn.disabled = true;
             btn.style.opacity = '0.7';
             btn.style.cursor = 'wait';
+
+            // Poll for the download cookie
+            const checkCookie = setInterval(function () {
+                if (document.cookie.includes('download_started=true')) {
+                    clearInterval(checkCookie);
+
+                    // Reset button
+                    btn.textContent = 'Format & Download';
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+
+                    // Clear the cookie
+                    document.cookie = 'download_started=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+                }
+            }, 1000); // Check every second
         });
     </script>
 </body>
