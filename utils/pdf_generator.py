@@ -48,7 +48,10 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     meta_style.fontSize = 12
     
     header_left_elements = []
-    header_left_elements.append(Paragraph(text['title'], title_style))
+    
+    # Use extracted title, or fallback to localized default if empty/generic
+    display_title = recipe_data.title if recipe_data.title and recipe_data.title != "Recipe" else text['title']
+    header_left_elements.append(Paragraph(display_title, title_style))
     header_left_elements.append(Spacer(1, 10))
     
     if recipe_data.total_time:

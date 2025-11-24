@@ -6,6 +6,7 @@ from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import BaseModel, Field
 
 class Recipe(BaseModel):
+    title: str = Field(description="The title of the recipe", default="Recipe")
     ingredients: List[str] = Field(description="List of ingredients with quantities")
     instructions: List[str] = Field(description="List of step-by-step cooking instructions")
     total_time: Optional[str] = Field(description="Total time required for the recipe (e.g. '45 mins'), if available", default=None)
