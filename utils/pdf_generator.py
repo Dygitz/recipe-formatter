@@ -15,6 +15,18 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     Story = []
     styles = getSampleStyleSheet()
     
+    # Update styles to use Helvetica (closest standard PDF font to Avenir)
+    # Update styles to use Helvetica (closest standard PDF font to Avenir)
+    for style_name in styles.byName:
+        style = styles[style_name]
+        style.fontName = 'Helvetica'
+        if 'Heading' in style_name:
+            style.fontName = 'Helvetica-Bold'
+            
+    # Custom adjustments
+    styles["Heading3"].fontSize = 14
+    styles["Heading3"].leading = 18
+    
     # Localization
     lang = getattr(recipe_data, 'language', 'en')
     headers = {
