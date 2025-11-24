@@ -16,6 +16,8 @@ app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")
 # Configure upload folder (using temp dir for simplicity in this example, or a specific folder)
 UPLOAD_FOLDER = tempfile.gettempdir()
 ALLOWED_EXTENSIONS = {'pdf', 'png', 'jpg', 'jpeg'}
+# Allow up to 16MB uploads (images can be large)
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
