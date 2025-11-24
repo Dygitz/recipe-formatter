@@ -65,7 +65,7 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     header_left_elements.append(Spacer(1, 6))
     
     ingredient_items = [ListItem(Paragraph(item, styles["Normal"])) for item in recipe_data.ingredients]
-    header_left_elements.append(ListFlowable(ingredient_items, bulletType='bullet', start='circle', leftIndent=10))
+    header_left_elements.append(ListFlowable(ingredient_items, bulletType='bullet', start='circle', leftIndent=20))
         
     # Right Column: Image
     try:
@@ -97,12 +97,15 @@ def generate_recipe_pdf(recipe_data, image_path, output_path):
     
     # --- Instructions Section ---
     Story.append(Paragraph(text['inst'], styles["Heading3"]))
-    Story.append(Spacer(1, 6))
+    Story.append(Spacer(1, 10))
     
-    instruction_items = []
+    # Custom instruction style for hanging indent and spacing
+    inst_style = ParagraphStyle('Instruction', parent=styles['Normal'])
+    inst_style.leftIndent = 20
+    inst_style.firstLineIndent = -20
+    inst_style.spaceAfter = 12 # Vertical space after each step
+    
     for i, inst in enumerate(recipe_data.instructions, 1):
-        instruction_items.append(ListItem(Paragraph(inst, styles["Normal"]), value=i))
-        
-    Story.append(ListFlowable(instruction_items, bulletType='1', leftIndent=10))
+        Story.append(Paragraph(f"{i}. {inst}", inst_style))
     
     doc.build(Story)
